@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Instalar Geometry Dash - Misión Espacial Pro</title>
+    <style>
+        /* Fondo espacial con muchísimos puntos blancos */
+        body {
+            font-family: 'Courier New', Courier, monospace;
+            background: radial-gradient(circle at center, #070014 0%, #010103 100%);
+            color: #00ffcc;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Generación masiva de puntos blancos (estrellas) */
+        .estrellas {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            background-image: 
+                radial-gradient(2px 2px at 10vw 20vh, #fff, rgba(0,0,0,0)),
+                radial-gradient(1.5px 1.5px at 30vw 40vh, #fff, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 50vw 15vh, #fff, rgba(0,0,0,0)),
+                radial-gradient(3px 3px at 80vw 25vh, #fff, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 90vw 70vh, #fff, rgba(0,0,0,0)),
+                radial-gradient(1.5px 1.5px at 70vw 80vh, #fff, rgba(0,0,0,0)),
+                radial-gradient(2.5px 2.5px at 25vw 75vh, #fff, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 15vw 90vh, #fff, rgba(0,0,0,0)),
+                radial-gradient(1.5px 1.5px at 45vw 85vh, #fff, rgba(0,0,0,0)),
+                radial-gradient(3px 3px at 85vw 45vh, #fff, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 60vw 55vh, #fff, rgba(0,0,0,0));
+            background-size: 50% 50%;
+            animation: brilloEstrellas 3s infinite alternate;
+        }
+
+        @keyframes brilloEstrellas {
+            0% { opacity: 0.4; }
+            100% { opacity: 1; }
+        }
+
+        /* DIBUJO 1: COHETE ESPACIAL (Arriba a la derecha) */
+        .cohete-decorativo {
+            position: absolute;
+            top: 5%;
+            right: 5%;
+            font-size: 70px;
+            transform: rotate(-45deg);
+            animation: flotarCohete 5s ease-in-out infinite alternate;
+            user-select: none;
+            filter: drop-shadow(0 0 15px rgba(0, 255, 204, 0.4));
+        }
+
+        @keyframes flotarCohete {
+            0% { transform: rotate(-45deg) translate(0, 0); }
+            100% { transform: rotate(-40deg) translate(-15px, -15px); }
+        }
+
+        /* DIBUJO 2: TON 618 (Abajo a la izquierda con su disco raro) */
+        .ton618-decorativo {
+            position: absolute;
+            bottom: -20px;
+            left: -30px;
+            width: 160px;
+            height: 160px;
+            background: #000;
+            border-radius: 50%;
+            box-shadow: 
+                0 0 40px 20px #ff3300, 
+                0 0 80px 40px #ffaa00,
+                0 0 0 15px rgba(255, 170, 0, 0.2); /* Simula el anillo estirado de tu dibujo */
+            animation: distorsionAcrecion 6s infinite ease-in-out alternate;
+        }
+
+        @keyframes distorsionAcrecion {
+            0% { transform: scale(1) rotate(0deg); border-radius: 50% 40% 50% 40%; }
+            100% { transform: scale(1.1) rotate(15deg); border-radius: 40% 50% 45% 55%; }
+        }
+
+        /* Contenedor Interfaz de Usuario */
+        .container {
+            background-color: rgba(6, 6, 14, 0.9);
+            border: 2px solid #00ffcc;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 0 40px rgba(0, 255, 204, 0.4);
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            z-index: 10;
+            backdrop-filter: blur(8px);
+        }
+
+        h1 {
+            color: #ff007f;
+            text-shadow: 0 0 12px #ff007f;
+            font-size: 28px;
+            margin-bottom: 20px;
+        }
+
+        p {
+            color: #ffffff;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        button {
+            background-color: transparent;
+            color: #00ffcc;
+            border: 2px solid #00ffcc;
+            padding: 12px 30px;
+            font-size: 15px;
+            font-weight: bold;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 15px;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+        }
+
+        button:hover {
+            background-color: #00ffcc;
+            color: #020208;
+            box-shadow: 0 0 20px #00ffcc;
+        }
+
+        button.no-btn {
+            border-color: #ff0055;
+            color: #ff0055;
+        }
+
+        button.no-btn:hover {
+            background-color: #ff0055;
+            color: white;
+            box-shadow: 0 0 20px #ff0055;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .game-box {
+            background: rgba(0, 0, 0, 0.8);
+            border: 1px dashed #ff007f;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 10px;
+            min-height: 180px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        #nave-juego {
+            font-size: 30px;
+            position: absolute;
+            cursor: pointer;
+            transition: all 0.12s ease;
+            user-select: none;
+        }
+
+        .download-link {
+            display: inline-block;
+            margin-top: 25px;
+            color: #00ffcc;
+            font-weight: bold;
+            text-decoration: none;
+            font-size: 20px;
+            border: 3px double #00ffcc;
+            padding: 15px 30px;
+            background: rgba(0, 255, 204, 0.15);
+            transition: 0.3s;
+            animation: pulso 1.5s infinite;
+        }
+
+        @keyframes pulso {
+            0% { transform: scale(1); box-shadow: 0 0 10px rgba(0,255,204,0.5); }
+            50% { transform: scale(1.05); box-shadow: 0 0 25px rgba(0,255,204,0.9); }
+            100% { transform: scale(1); box-shadow: 0 0 10px rgba(0,255,204,0.5); }
+        }
+
+        .download-link:hover {
+            background-color: #00ffcc;
+            color: #070014;
+        }
+
+        input[type="text"] {
+            background: #000;
+            border: 1px solid #00ffcc;
+            color: #fff;
+            padding: 10px;
+            text-align: center;
+            font-size: 16px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            width: 80%;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="estrellas"></div>
+
+    <div class="cohete-decorativo">🚀</div>
+
+    <div class="ton618-decorativo"></div>
+
+    <div class="container">
+        <div id="pantalla-inicio">
+            <h1>¿Quieres instalar Geometry Dash?</h1>
+            <p>Advertencia: El archivo está resguardado más allá de TON 618. Debes pilotar tu nave a través de las pruebas.</p>
+            <button onclick="comenzarJuegos()">SÍ, INICIAR MISIÓN</button>
+            <button class="no-btn" onclick="alert('Abandona el hiperespacio...')">NO</button>
+        </div>
+
+        <div id="pantalla-juegos" class="hidden">
+            <h2 id="titulo-juego" style="color: #00ffcc;">Fase 1</h2>
+            <div class="game-box" id="area-juego">
+                </div>
+        </div>
+
+        <div id="pantalla-final" class="hidden">
+            <h1 style="color: #00ffcc; text-shadow: 0 0 15px #00ffcc;">¡LISTO! HAS COMPLETADO LOS 3 JUEGOS</h1>
+            <p>Has superado la gravedad de TON 618 y el cohete ha aterrizado a salvo. El paquete de datos de Geometry Dash ha sido liberado.</p>
+            <a class="download-link" href="https://www.mediafire.com/file/l50lcgo72fe7hl9/geometry_dash_gratis.zip/file" target="_blank">Da click aqui</a>
+        </div>
+    </div>
+
+    <script>
+        let juegoActual = 1;
+
+        function comenzarJuegos() {
+            document.getElementById('pantalla-inicio').classList.add('hidden');
+            document.getElementById('pantalla-juegos').classList.remove('hidden');
+            cargarJuego();
+        }
+
+        function cargarJuego() {
+            const titulo = document.getElementById('titulo-juego');
+            const area = document.getElementById('area-juego');
+            area.innerHTML = ''; 
+
+            if (juegoActual === 1) {
+                titulo.innerText = "Misión 1: Captura la Nave Fugitiva";
+                area.innerHTML = `<p>Tu nave 🚀 se ha descontrolado por la gravedad. ¡Hazle click 5 veces antes de que escape entre los puntos blancos!</p>
+                                  <div id="nave-juego" style="top: 50px; left: 50px;">🚀</div>`;
+                
+                const nave = document.getElementById('nave-juego');
+                let clicks = 0;
+
+                function moverNave() {
+                    const maxX = area.clientWidth - 60;
+                    const maxY = area.clientHeight - 60;
+                    const randomX = Math.floor(Math.random() * maxX);
+                    const randomY = Math.floor(Math.random() * maxY) + 20;
+                    nave.style.left = randomX + 'px';
+                    nave.style.top = randomY + 'px';
+                }
+
+                nave.onmouseover = moverNave; 
+                nave.onclick = function() {
+                    clicks++;
+                    if (clicks >= 5) {
+                        avanzarJuego();
+                    } else {
+                        moverNave();
+                    }
+                };
+                moverNave();
+
+            } else if (juegoActual === 2) {
+                titulo.innerText = "Misión 2: Códigos de TON 618";
+                area.innerHTML = `<p>¡La gravedad aumenta! Escribe el código cuántico antes de cruzar el horizonte de sucesos:</p>
+                                  <p id="codigo-texto" style="font-weight:bold; color:#ff007f; font-size: 18px; letter-spacing: 2px;"></p>
+                                  <input type="text" id="input-escape" placeholder="INGRESA CÓDIGO" autocomplete="off">
+                                  <br><button onclick="verificarCodigo()">ACTIVAR PROPULSORES</button>`;
+                
+                const codigos = ["TON-618-MASSIVE", "GRAVITY-COLLAPSE", "COHETE-ALPHA-9", "SPACE-DASH-2026"];
+                const codigoElegido = codigos[Math.floor(Math.random() * codigos.length)];
+                document.getElementById('codigo-texto').innerText = codigoElegido;
+
+                window.verificarCodigo = function() {
+                    const entrada = document.getElementById('input-escape').value;
+                    if (entrada.trim().toUpperCase() === codigoElegido) {
+                        avanzarJuego();
+                    } else {
+                        alert("¡Código erróneo! El tirón gravitacional se duplica.");
+                    }
+                };
+
+            } else if (juegoActual === 3) {
+                titulo.innerText = "Misión 3: El Salto Cuántico Exacto";
+                area.innerHTML = `<p>Sincroniza los motores. Detén el hiper-cronómetro EXACTAMENTE en un número PAR.</p>
+                                  <h2 id="cronometro" style="font-size: 42px; color: #fff; margin: 15px 0; text-shadow: 0 0 10px #fff;">0</h2>
+                                  <button onclick="detenerSalto()">¡SALTAR AHORA!</button>`;
+                
+                let tiempo = 0;
+                const cronoHTML = document.getElementById('cronometro');
+                const intervalo = setInterval(() => {
+                    tiempo++;
+                    cronoHTML.innerText = tiempo;
+                    if(tiempo > 15) tiempo = 0; 
+                }, 160); 
+
+                window.detenerSalto = function() {
+                    clearInterval(intervalo);
+                    if (tiempo % 2 === 0 && tiempo !== 0) {
+                        avanzarJuego();
+                    } else {
+                        alert(`¡Colapso temporal en el segundo ${tiempo}! Debe ser un número par. Reiniciando propulsores...`);
+                        cargarJuego();
+                    }
+                };
+            }
+        }
+
+        function avanzarJuego() {
+            if (juegoActual < 3) {
+                juegoActual++;
+                cargarJuego();
+            } else {
+                document.getElementById('pantalla-juegos').classList.add('hidden');
+                document.getElementById('pantalla-final').classList.remove('hidden');
+            }
+        }
+    </script>
+</body>
+</html>
+
